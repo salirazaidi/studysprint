@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { orderForStudy } from "@/lib/leitner";
+import { getSupabase } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/uuid";
+import { StudySession } from "./study-session";
+
+export async function StudyContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+
+  const { data: deck, error } = await getSupabase()
+    .from("decks")
+    .select("id, name, cards(id, front, back, box, created_at)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error("Could not load the deck");
+  if (!deck) notFound();
+
+  const deckLink = (
+    <Link href={`/decks/${deck.id}`} className="text-sm text-zinc-500 hover:underline">
+      ← Back to {deck.name}
+    </Link>
+  );
+
+  if (deck.cards.length === 0) {
+    return (
+      <>
+        {deckLink}
+        <p className="text-lg">Add some cards first.</p>
+      </>
+    );
+  }
+
+  // Order is decided once, here, so it stays fixed for the whole session.
+  const cards = orderForStudy(deck.cards).map(({ id, front, back }) => ({
+    id,
+    front,
+    back,
+  }));
+
+  return (
+    <>
+      {deckLink}
+      <StudySession cards={cards} />
+    </>
+  );
+}
