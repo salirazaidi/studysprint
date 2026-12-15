@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateText } from "./validation";
+import { textOrEmpty, validateText } from "./validation";
 
 describe("validateText", () => {
   it("accepts a normal value and returns it", () => {
@@ -48,5 +48,18 @@ describe("validateText", () => {
   it("measures length after trimming", () => {
     const text = "a".repeat(200);
     expect(validateText(`   ${text}   `)).toEqual({ ok: true, value: text });
+  });
+});
+
+describe("textOrEmpty", () => {
+  it("returns a string as it is, without trimming", () => {
+    expect(textOrEmpty("  hi ")).toBe("  hi ");
+  });
+
+  it("returns an empty string for anything that is not a string", () => {
+    const file = new File(["x"], "x.txt");
+    for (const input of [null, undefined, 42, {}, file]) {
+      expect(textOrEmpty(input)).toBe("");
+    }
   });
 });

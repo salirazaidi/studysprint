@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
-import { validateText } from "@/lib/validation";
+import { textOrEmpty, validateText } from "@/lib/validation";
 
 export type CreateCardState = {
   errors: { front?: string; back?: string; form?: string };
@@ -13,8 +13,10 @@ export type CreateCardState = {
   attempt: number;
 };
 
-function asText(value: FormDataEntryValue | null): string {
-  return typeof value === "string" ? value : "";
+// A deck changed: its own page and the deck list (card counts) are stale.
+function revalidateDeck(deckId: string) {
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/");
 }
 
 export async function createCard(
@@ -25,8 +27,8 @@ export async function createCard(
   const rawFront = formData.get("front");
   const rawBack = formData.get("back");
   const typed = {
-    front: asText(rawFront),
-    back: asText(rawBack),
+    front: textOrEmpty(rawFront),
+    back: textOrEmpty(rawBack),
     attempt: prev.attempt + 1,
   };
 
@@ -53,8 +55,7 @@ export async function createCard(
     return { errors: { form: "Could not add the card. Try again." }, ...typed };
   }
 
-  revalidatePath(`/decks/${deckId}`);
-  revalidatePath("/");
+  revalidateDeck(deckId);
   return { errors: {}, front: "", back: "", attempt: typed.attempt };
 }
 
@@ -70,15 +71,17 @@ export async function deleteCard(
     return { error: "That card does not exist." };
   }
 
-  const { error } = await getSupabase()
+  const { data, error } = await getSupabase()
     .from("cards")
     .delete()
     .eq("id", cardId)
-    .eq("deck_id", deckId);
+    .eq("deck_id", deckId)
+    .select("id");
   if (error) return { error: DELETE_ERROR };
 
-  revalidatePath(`/decks/${deckId}`);
-  revalidatePath("/");
+  // Refresh either way: if the card was already gone, the list is stale.
+  revalidateDeck(deckId);
+  if (data.length === 0) return { error: "That card does not exist." };
   return { error: null };
 }
 
@@ -86,10 +89,14 @@ export async function deleteCard(
 export async function deleteDeck(deckId: string): Promise<DeleteState> {
   if (!isUuid(deckId)) return { error: "That deck does not exist." };
 
-  const { error } = await getSupabase().from("decks").delete().eq("id", deckId);
+  const { data, error } = await getSupabase()
+    .from("decks")
+    .delete()
+    .eq("id", deckId)
+    .select("id");
   if (error) return { error: DELETE_ERROR };
 
-  revalidatePath(`/decks/${deckId}`);
-  revalidatePath("/");
+  revalidateDeck(deckId);
+  if (data.length === 0) return { error: "That deck does not exist." };
   redirect("/");
 }

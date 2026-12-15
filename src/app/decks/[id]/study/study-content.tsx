@@ -1,28 +1,12 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { BackLink } from "@/app/ui/back-link";
 import { orderForStudy } from "@/lib/leitner";
-import { getSupabase } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/uuid";
+import { loadDeck } from "../load-deck";
 import { StudySession } from "./study-session";
 
 export async function StudyContent({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!isUuid(id)) notFound();
+  const deck = await loadDeck(params);
 
-  const { data: deck, error } = await getSupabase()
-    .from("decks")
-    .select("id, name, cards(id, front, back, box, created_at)")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) throw new Error("Could not load the deck");
-  if (!deck) notFound();
-
-  const deckLink = (
-    <Link href={`/decks/${deck.id}`} className="self-start text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-      Back to {deck.name}
-    </Link>
-  );
+  const deckLink = <BackLink href={`/decks/${deck.id}`}>Back to {deck.name}</BackLink>;
 
   if (deck.cards.length === 0) {
     return (

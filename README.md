@@ -127,6 +127,8 @@ The decisions were made one question at a time. Each question came with a recomm
 | 7 | End state and progress display | A session summary and a total card count per deck, with no per-box breakdown | Agreed |
 | 8 | Pages and testing scope | Three routes, unit tests for logic only, Supabase only from server code | Agreed |
 
+This table records the answers as they were given. Later changes are listed under "Changes after the first plan" below.
+
 Follow-up questions in the spec and ticket steps:
 
 - **Existing spec conflict:** an older spec file already existed, with card delete and a 100-character deck name. The agreed answer was to overwrite it with the version from the grill-me session.

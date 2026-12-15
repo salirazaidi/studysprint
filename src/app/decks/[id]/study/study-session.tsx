@@ -1,15 +1,16 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { MIN_BOX } from "@/lib/leitner";
 import { gradeCard } from "./actions";
 import { GradeBar } from "./grade-bar";
 import { ProgressBar } from "./progress-bar";
 import { SessionSummary } from "./session-summary";
-import { StudyCard as Card } from "./study-card";
+import { StudyCard } from "./study-card";
 
-export type StudyCard = { id: string; front: string; back: string; box: number };
+export type SessionCard = { id: string; front: string; back: string; box: number };
 
-export function StudySession({ cards }: { cards: StudyCard[] }) {
+export function StudySession({ cards }: { cards: SessionCard[] }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [correct, setCorrect] = useState(0);
@@ -49,7 +50,7 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
       setLastResult(
         wasCorrect
           ? `Correct: now in box ${result.box}`
-          : "Missed: back to box 1",
+          : `Missed: back to box ${MIN_BOX}`,
       );
       if (wasCorrect) setCorrect((n) => n + 1);
       else setMissed((n) => n + 1);
@@ -64,7 +65,7 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
       <p aria-live="polite" className="min-h-5 text-sm text-muted">
         {lastResult}
       </p>
-      <Card
+      <StudyCard
         front={card.front}
         back={card.back}
         box={card.box}

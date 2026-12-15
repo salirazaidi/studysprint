@@ -96,7 +96,6 @@ A small web app with no login. Anyone opening it sees one shared set of decks. T
 
 ## Further Notes
 
-- Delete was originally out of scope and was added later as ticket 07.
-- This replaces an earlier draft that included card deletion and a 100-character deck name limit. Both were changed in the grilling session: no delete, and a 200-character limit.
+- This replaces an earlier draft that included card deletion and a 100-character deck name limit. The grilling session changed both: no delete at the time, and a 200-character limit. Delete was added back later as ticket 07, and per-box counts and an in-page delete confirmation as tickets 09 and 10.
 - The existing ticket files under `issues/` came from that earlier draft. The card-delete ticket (05) and anything touching the deck name limit need updating when `/to-tickets` is run.
 - Acceptance: `npm test`, `npm run lint` and `npm run build` are green; the app is deployed on Vercel.

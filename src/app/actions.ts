@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabase } from "@/lib/supabase/server";
-import { validateText } from "@/lib/validation";
+import { textOrEmpty, validateText } from "@/lib/validation";
 
 export type CreateDeckState = {
   error: string | null;
@@ -16,7 +16,7 @@ export async function createDeck(
 ): Promise<CreateDeckState> {
   const attempt = prev.attempt + 1;
   const raw = formData.get("name");
-  const typed = typeof raw === "string" ? raw : "";
+  const typed = textOrEmpty(raw);
 
   const result = validateText(raw, "Deck name");
   if (!result.ok) return { error: result.error, name: typed, attempt };

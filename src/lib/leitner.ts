@@ -1,4 +1,4 @@
-const MIN_BOX = 1;
+export const MIN_BOX = 1;
 const MAX_BOX = 5;
 
 export function nextBox(box: number, correct: boolean): number {

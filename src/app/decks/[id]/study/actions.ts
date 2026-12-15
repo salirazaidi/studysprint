@@ -32,11 +32,14 @@ export async function gradeCard(
   if (!card) return { ok: false, error: NO_CARD_ERROR, gone: true };
 
   const box = nextBox(card.box, correct);
-  const { error: writeError } = await db
+  const { data: updated, error: writeError } = await db
     .from("cards")
     .update({ box })
-    .eq("id", cardId);
+    .eq("id", cardId)
+    .select("id");
   if (writeError) return { ok: false, error: SAVE_ERROR };
+  // Deleted between the read and the write: nothing was saved.
+  if (updated.length === 0) return { ok: false, error: NO_CARD_ERROR, gone: true };
 
   return { ok: true, box };
 }
