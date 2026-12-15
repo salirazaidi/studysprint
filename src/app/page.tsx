@@ -1,18 +1,16 @@
 import { Suspense } from "react";
+import { pageStyles } from "./ui/styles";
 import { CreateDeckForm } from "./create-deck-form";
 import { DeckList } from "./deck-list";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">StudySprint</h1>
+    <main className={pageStyles}>
+      <h1 className="font-serif text-4xl leading-tight font-semibold">Your decks</h1>
       <CreateDeckForm />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Your decks</h2>
-        <Suspense fallback={<p className="text-zinc-500">Loading decks…</p>}>
-          <DeckList />
-        </Suspense>
-      </section>
+      <Suspense fallback={<p className="text-muted">Loading decks…</p>}>
+        <DeckList />
+      </Suspense>
     </main>
   );
 }

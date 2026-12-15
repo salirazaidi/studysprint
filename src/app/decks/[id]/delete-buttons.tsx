@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { buttonStyles } from "@/app/ui/styles";
 import { deleteCard, deleteDeck, type DeleteState } from "./actions";
 
 const initialState: DeleteState = { error: null };
@@ -19,14 +20,10 @@ export function DeleteCardButton({
 
   return (
     <form action={formAction} className="flex items-center gap-2">
-      <button
-        type="submit"
-        disabled={pending}
-        className="text-sm text-red-700 hover:underline disabled:opacity-50"
-      >
+      <button type="submit" disabled={pending} className={buttonStyles("quiet")}>
         {pending ? "Deleting…" : "Delete"}
       </button>
-      <span aria-live="polite" className="text-xs text-red-600">
+      <span aria-live="polite" className="text-xs text-danger">
         {state.error}
       </span>
     </form>
@@ -55,16 +52,16 @@ export function DeleteDeckButton({
       onSubmit={(event) => {
         if (!window.confirm(message)) event.preventDefault();
       }}
-      className="flex items-center gap-2"
+      className="flex flex-col gap-2 border-t border-line pt-6"
     >
       <button
         type="submit"
         disabled={pending}
-        className="rounded border border-red-700 px-4 py-2 text-red-700 hover:bg-red-50 disabled:opacity-50"
+        className={`${buttonStyles("danger")} sm:self-start`}
       >
         {pending ? "Deleting…" : "Delete deck"}
       </button>
-      <span aria-live="polite" className="text-sm text-red-600">
+      <span aria-live="polite" className="text-sm text-danger">
         {state.error}
       </span>
     </form>

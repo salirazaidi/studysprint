@@ -19,8 +19,8 @@ export async function StudyContent({ params }: { params: Promise<{ id: string }>
   if (!deck) notFound();
 
   const deckLink = (
-    <Link href={`/decks/${deck.id}`} className="text-sm text-zinc-500 hover:underline">
-      ← Back to {deck.name}
+    <Link href={`/decks/${deck.id}`} className="self-start text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+      Back to {deck.name}
     </Link>
   );
 
@@ -28,7 +28,7 @@ export async function StudyContent({ params }: { params: Promise<{ id: string }>
     return (
       <>
         {deckLink}
-        <p className="text-lg">Add some cards first.</p>
+        <p className="font-serif text-2xl">Add some cards first.</p>
       </>
     );
   }

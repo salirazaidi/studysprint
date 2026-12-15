@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import { Instrument_Sans, Literata } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sans = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const serif = Literata({
+  variable: "--font-literata",
   subsets: ["latin"],
 });
 
@@ -21,9 +22,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-paper font-sans text-ink">
+        <header className="mx-auto w-full max-w-xl px-5 pt-6">
+          <Link href="/" className="font-serif text-xl font-semibold tracking-tight">
+            StudySprint
+          </Link>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { buttonStyles, errorStyles, fieldStyles, labelStyles } from "@/app/ui/styles";
 import { createCard, type CreateCardState } from "./actions";
 
 const initialState: CreateCardState = {
@@ -10,9 +11,6 @@ const initialState: CreateCardState = {
   attempt: 0,
 };
 
-const inputClass = "rounded border border-zinc-300 px-3 py-2";
-const errorClass = "min-h-5 text-sm text-red-600";
-
 export function AddCardForm({ deckId }: { deckId: string }) {
   const [state, formAction, pending] = useActionState(
     createCard.bind(null, deckId),
@@ -21,7 +19,7 @@ export function AddCardForm({ deckId }: { deckId: string }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
-      <label htmlFor="front" className="text-sm font-medium">
+      <label htmlFor="front" className={labelStyles}>
         Front (question)
       </label>
       <input
@@ -30,13 +28,13 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         type="text"
         defaultValue={state.front}
         key={`front-${state.attempt}`}
-        className={inputClass}
+        className={fieldStyles}
       />
-      <p aria-live="polite" className={errorClass}>
+      <p aria-live="polite" className={errorStyles}>
         {state.errors.front}
       </p>
 
-      <label htmlFor="back" className="text-sm font-medium">
+      <label htmlFor="back" className={labelStyles}>
         Back (answer)
       </label>
       <input
@@ -45,20 +43,16 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         type="text"
         defaultValue={state.back}
         key={`back-${state.attempt}`}
-        className={inputClass}
+        className={fieldStyles}
       />
-      <p aria-live="polite" className={errorClass}>
+      <p aria-live="polite" className={errorStyles}>
         {state.errors.back}
       </p>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={pending} className={`${buttonStyles("primary")} sm:self-start`}>
         {pending ? "Adding…" : "Add card"}
       </button>
-      <p aria-live="polite" className={errorClass}>
+      <p aria-live="polite" className={errorStyles}>
         {state.errors.form}
       </p>
     </form>

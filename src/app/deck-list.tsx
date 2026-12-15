@@ -10,21 +10,21 @@ export async function DeckList() {
   if (error) throw new Error("Could not load decks");
 
   if (data.length === 0) {
-    return <p className="text-zinc-600">No decks yet. Create your first one above.</p>;
+    return <p className="text-muted">No decks yet. Name your first deck above.</p>;
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-line border-y border-line">
       {data.map((deck) => {
         const count = deck.cards[0]?.count ?? 0;
         return (
           <li key={deck.id}>
             <Link
               href={`/decks/${deck.id}`}
-              className="flex items-center justify-between rounded border border-zinc-200 px-4 py-3 hover:bg-zinc-50"
+              className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-accent"
             >
-              <span>{deck.name}</span>
-              <span className="text-sm text-zinc-500">
+              <span className="font-serif text-xl break-words">{deck.name}</span>
+              <span className="shrink-0 text-sm text-muted">
                 {count} {count === 1 ? "card" : "cards"}
               </span>
             </Link>
