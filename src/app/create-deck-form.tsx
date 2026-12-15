@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { createDeck, type CreateDeckState } from "./actions";
 
-const initialState: CreateDeckState = { error: null, name: "" };
+const initialState: CreateDeckState = { error: null, name: "", attempt: 0 };
 
 export function CreateDeckForm() {
   const [state, formAction, pending] = useActionState(createDeck, initialState);
@@ -18,10 +18,10 @@ export function CreateDeckForm() {
           id="name"
           name="name"
           type="text"
-          // Uncontrolled input: the key remounts it so it shows the server's
-          // value (kept on error, cleared after success).
+          // Uncontrolled input: a new key per submission remounts it so it
+          // shows the server's value (kept on error, cleared after success).
           defaultValue={state.name}
-          key={state.name}
+          key={state.attempt}
           aria-describedby="name-error"
           className="flex-1 rounded border border-zinc-300 px-3 py-2"
         />
