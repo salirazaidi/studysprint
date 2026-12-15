@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
 import { AddCardForm } from "./add-card-form";
+import { DeleteCardButton, DeleteDeckButton } from "./delete-buttons";
 
 export async function DeckContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,7 +11,7 @@ export async function DeckContent({ params }: { params: Promise<{ id: string }> 
 
   const { data: deck, error } = await getSupabase()
     .from("decks")
-    .select("id, name, cards(id, front, back, created_at)")
+    .select("id, name, cards(id, front, back, box, created_at)")
     .eq("id", id)
     .order("created_at", { referencedTable: "cards", ascending: true })
     .maybeSingle();
@@ -45,11 +46,17 @@ export async function DeckContent({ params }: { params: Promise<{ id: string }> 
               <li key={card.id} className="rounded border border-zinc-200 px-4 py-3">
                 <p className="font-medium">{card.front}</p>
                 <p className="text-zinc-600">{card.back}</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-zinc-500">Box {card.box}</p>
+                  <DeleteCardButton deckId={deck.id} cardId={card.id} />
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <DeleteDeckButton deckId={deck.id} cardCount={deck.cards.length} />
     </>
   );
 }

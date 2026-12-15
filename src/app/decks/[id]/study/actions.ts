@@ -4,7 +4,9 @@ import { nextBox } from "@/lib/leitner";
 import { getSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
 
-export type GradeResult = { ok: true } | { ok: false; error: string };
+export type GradeResult =
+  | { ok: true; box: number }
+  | { ok: false; error: string; gone?: true };
 
 const SAVE_ERROR = "Could not save your answer. Try again.";
 const NO_CARD_ERROR = "That card does not exist.";
@@ -27,13 +29,14 @@ export async function gradeCard(
     .eq("id", cardId)
     .maybeSingle();
   if (readError) return { ok: false, error: SAVE_ERROR };
-  if (!card) return { ok: false, error: NO_CARD_ERROR };
+  if (!card) return { ok: false, error: NO_CARD_ERROR, gone: true };
 
+  const box = nextBox(card.box, correct);
   const { error: writeError } = await db
     .from("cards")
-    .update({ box: nextBox(card.box, correct) })
+    .update({ box })
     .eq("id", cardId);
   if (writeError) return { ok: false, error: SAVE_ERROR };
 
-  return { ok: true };
+  return { ok: true, box };
 }

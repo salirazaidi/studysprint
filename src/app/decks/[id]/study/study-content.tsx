@@ -34,16 +34,22 @@ export async function StudyContent({ params }: { params: Promise<{ id: string }>
   }
 
   // Order is decided once, here, so it stays fixed for the whole session.
-  const cards = orderForStudy(deck.cards).map(({ id, front, back }) => ({
+  const cards = orderForStudy(deck.cards).map(({ id, front, back, box }) => ({
     id,
     front,
     back,
+    box,
   }));
+
+  // A new id per server render. Next keeps client state of visited pages alive
+  // (Activity), so without this key a finished session would be restored when
+  // the learner clicks Study again and show the summary straight away.
+  const sessionId = crypto.randomUUID();
 
   return (
     <>
       {deckLink}
-      <StudySession cards={cards} />
+      <StudySession key={sessionId} cards={cards} />
     </>
   );
 }

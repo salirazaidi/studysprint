@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { gradeCard } from "./actions";
 
-export type StudyCard = { id: string; front: string; back: string };
+export type StudyCard = { id: string; front: string; back: string; box: number };
 
 const buttonClass = "rounded px-4 py-2 disabled:opacity-50";
 
@@ -14,6 +14,7 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
   const [correct, setCorrect] = useState(0);
   const [missed, setMissed] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [lastResult, setLastResult] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Blocks a second grade for the same card even if two clicks land before
   // React re-renders the disabled buttons.
@@ -40,11 +41,24 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
     startTransition(async () => {
       const result = await gradeCard(card.id, wasCorrect);
       grading.current = false;
+      if (!result.ok && result.gone) {
+        // Deleted elsewhere while studying: skip it instead of getting stuck.
+        setError(null);
+        setLastResult("That card was deleted, so it was skipped");
+        setRevealed(false);
+        setIndex((i) => i + 1);
+        return;
+      }
       if (!result.ok) {
         setError(result.error);
         return;
       }
       setError(null);
+      setLastResult(
+        wasCorrect
+          ? `Correct: now in box ${result.box}`
+          : "Missed: back to box 1",
+      );
       if (wasCorrect) setCorrect((n) => n + 1);
       else setMissed((n) => n + 1);
       setRevealed(false);
@@ -55,8 +69,13 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-zinc-500">
-        Card {index + 1} of {cards.length}
+        Card {index + 1} of {cards.length} · Box {card.box}
       </p>
+      {lastResult && (
+        <p aria-live="polite" className="text-sm text-zinc-700">
+          {lastResult}
+        </p>
+      )}
       <div className="flex flex-col gap-3 rounded border border-zinc-200 p-6">
         <p className="text-xl font-medium">{card.front}</p>
         {revealed && <p className="text-zinc-700">{card.back}</p>}
