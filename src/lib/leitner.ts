@@ -15,3 +15,12 @@ export function orderForStudy<T extends StudyCard>(cards: T[]): T[] {
       new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
   );
 }
+
+// Number of cards in each box: index 0 is box 1, index 4 is box 5.
+export function countByBox(cards: { box: number }[]): number[] {
+  const counts = Array.from({ length: MAX_BOX }, () => 0);
+  for (const { box } of cards) {
+    if (box >= MIN_BOX && box <= MAX_BOX) counts[box - MIN_BOX] += 1;
+  }
+  return counts;
+}

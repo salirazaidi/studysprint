@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { buttonStyles } from "@/app/ui/styles";
 import { deleteCard, deleteDeck, type DeleteState } from "./actions";
 
@@ -37,30 +37,59 @@ export function DeleteDeckButton({
   deckId: string;
   cardCount: number;
 }) {
+  const [confirming, setConfirming] = useState(false);
   const [state, formAction, pending] = useActionState(
     deleteDeck.bind(null, deckId),
     initialState,
   );
-  const message =
+  const question =
     cardCount === 0
       ? "Delete this deck?"
       : `Delete this deck and all ${cardCount} ${cardCount === 1 ? "card" : "cards"}?`;
 
+  if (!confirming) {
+    return (
+      <div className="border-t border-line pt-6">
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className={`${buttonStyles("danger")} w-full sm:w-auto`}
+        >
+          Delete deck
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form
       action={formAction}
-      onSubmit={(event) => {
-        if (!window.confirm(message)) event.preventDefault();
-      }}
-      className="flex flex-col gap-2 border-t border-line pt-6"
+      role="alertdialog"
+      aria-labelledby="delete-deck-question"
+      className="flex flex-col gap-4 rounded-2xl border border-danger bg-card p-5"
     >
-      <button
-        type="submit"
-        disabled={pending}
-        className={`${buttonStyles("danger")} sm:self-start`}
-      >
-        {pending ? "Deleting…" : "Delete deck"}
-      </button>
+      <p id="delete-deck-question" className="font-serif text-xl">
+        {question}
+      </p>
+      <p className="text-sm text-muted">This cannot be undone.</p>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          autoFocus
+          onClick={() => setConfirming(false)}
+          disabled={pending}
+          className={buttonStyles("secondary")}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-danger px-5 font-medium text-white disabled:opacity-50"
+        >
+          {pending ? "Deleting…" : "Yes, delete"}
+        </button>
+      </div>
       <span aria-live="polite" className="text-sm text-danger">
         {state.error}
       </span>

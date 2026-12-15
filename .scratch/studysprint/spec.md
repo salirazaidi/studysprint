@@ -49,6 +49,9 @@ A small web app with no login. Anyone opening it sees one shared set of decks. T
 35. As a learner, I want to delete a whole deck, so that I can get rid of decks I no longer use.
 36. As a learner, I want to be asked to confirm before a deck and all its cards are deleted, so that I don't lose them by accident.
 37. As a learner, I want a study session to carry on if a card was deleted while I was studying, so that I don't get stuck.
+38. As a learner, I want to see how many cards are in each box on the deck page, so that I can see my progress at a glance.
+39. As a learner, I want to see the same box counts for every deck on the home page, so that I can choose which deck to study.
+40. As a learner, I want an in-page "Are you sure?" step before a deck is deleted, with a Cancel button, so that I don't lose a deck by accident.
 
 ## Implementation Decisions
 
@@ -63,7 +66,8 @@ A small web app with no login. Anyone opening it sees one shared set of decks. T
   - `orderForStudy(cards)`: sorts by box ascending, then created_at ascending (oldest first). Returns a new array and does not mutate its input.
 - **Validation module (pure).** One function that trims its input, then returns either the cleaned value or an error message. Rules: required (non-empty after trim), max 200 characters. Used for deck name, card front and card back.
 - **Study flow.** The server loads the deck's cards and orders them once at session start. The client steps through that fixed list: show front, "Show answer" reveals back, then "I got it" or "I missed it". Each grade calls a server action that computes the new box with `nextBox` and saves it right away. Cards are not re-queued within a session. At the end, a summary shows correct and missed counts.
-- **Delete.** Cards and decks can be deleted (added after the first grilling session, as ticket 07). Deleting a deck asks for confirmation in the browser and removes its cards through the database cascade, then returns to the deck list. A study session that meets a card deleted in the meantime skips it.
+- **Delete.** Cards and decks can be deleted (added after the first grilling session, as ticket 07). Deleting a deck asks for confirmation on the page (Cancel or "Yes, delete") and removes its cards through the database cascade, then returns to the deck list. A study session that meets a card deleted in the meantime skips it.
+- **Box counts.** The deck page shows a count for each of the five boxes, and the home list shows the same counts compactly per deck (added as ticket 09). Counting is a pure function (`countByBox`) in the Leitner module.
 - **Empty deck.** The study entry shows "Add some cards first" and does not start a session.
 - **Server-only data access.** All database access happens in server actions or server components. The Supabase secret key is read from `process.env` in server code only and never imported by client components. Validation runs on the server; forms show the returned error inline.
 - **Constraints from CLAUDE.md.** Files stay under about 200 lines. Ask before adding any new npm package. No AI or paid APIs.
@@ -86,7 +90,7 @@ A small web app with no login. Anyone opening it sees one shared set of decks. T
 - Editing cards, and renaming decks.
 - Time-based spaced repetition or due dates.
 - Typed-answer checking (grading is self-reported).
-- Per-box counts, progress stats, reset-progress.
+- Progress statistics over time and reset-progress.
 - Re-queuing missed cards within the same session.
 - UI and end-to-end tests.
 

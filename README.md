@@ -53,7 +53,7 @@ The PRD is in [`.scratch/studysprint/spec.md`](.scratch/studysprint/spec.md). It
   - Editing cards and renaming decks (deleting cards and decks was added later as ticket 07).
   - Time-based spaced repetition and due dates.
   - Typed-answer checking (answers are self-graded).
-  - Per-box card counts, progress statistics and reset-progress.
+  - Progress statistics over time and reset-progress.
   - Re-queuing missed cards inside the same session.
   - UI and end-to-end tests.
 - **Data model:**
@@ -82,12 +82,14 @@ The tickets are in [`.scratch/studysprint/issues/`](.scratch/studysprint/issues/
 | 06 | Deploy and README | 05 |
 | 07 | Delete cards and decks (added after the PRD) | None |
 | 08 | Calm visual design (added after the PRD) | None |
+| 09 | Cards per box (added after the PRD) | None |
+| 10 | In-page "Are you sure?" for deck delete (added after the PRD) | None |
 
 ### Tests
 
-There are 19 Vitest tests, all passing (`npm test`). They cover pure logic only, in line with the PRD.
+There are 22 Vitest tests, all passing (`npm test`). They cover pure logic only, in line with the PRD.
 
-- **Leitner rules** (`src/lib/leitner.test.ts`, 8 tests):
+- **Leitner rules** (`src/lib/leitner.test.ts`, 11 tests):
   - A correct answer moves a card up one box.
   - A correct answer keeps a card in box 5.
   - A wrong answer sends a card back to box 1 from any box.
@@ -96,6 +98,7 @@ There are 19 Vitest tests, all passing (`npm test`). They cover pure logic only,
   - Timestamps are compared by instant, not by text, across UTC offsets.
   - An empty deck returns an empty list.
   - The input list is not mutated.
+  - The per-box counts: five zeros for an empty deck, correct counts per box, and boxes outside 1 to 5 left out.
 - **Validation** (`src/lib/validation.test.ts`, 8 tests):
   - A normal value is accepted.
   - Surrounding whitespace is trimmed.
@@ -141,13 +144,14 @@ That choice was reversed later. Delete was added after the first build as ticket
 - **Login and accounts:** with no ownership, every visitor shares one global pool of decks. This is a known limitation, and anyone with the URL can add or delete cards.
 - **Editing cards and renaming decks:** deleting and re-adding covers a typo.
 - **Time-based spaced repetition:** the Leitner box only affects the order cards appear in. Every card still shows up every session, and nothing is delayed by days.
-- **Typed answers, statistics and per-box counts:** answers are self-graded, and the study screen shows each card's own box instead of a breakdown.
+- **Typed answers and statistics over time:** answers are self-graded, and there are no history or progress charts.
 - **UI and end-to-end tests:** only the pure logic is tested, which is where the rules live.
 - **Everything AI and paid:** none is used.
 
 #### Changes after the first plan
 
 - Delete was added (ticket 07).
+- Cards per box are shown on the deck page and for every deck on the home page (ticket 09), and deck delete uses an in-page "Are you sure?" step instead of the browser popup (ticket 10).
 - A card's box is shown on the deck page and during study, with a short result line after each grade, because it was otherwise impossible to see the Leitner rule working.
 - A bug where studying a deck again showed the old finished session was fixed. Next.js keeps a visited page's client state, so each study page render now gets its own session key.
 - The look was redesigned for phone screens (ticket 08).

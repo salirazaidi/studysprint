@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
+import { countByBox } from "@/lib/leitner";
+import { BoxCounts } from "@/app/ui/box-counts";
 import { BoxPips } from "@/app/ui/box-pips";
 import { buttonStyles } from "@/app/ui/styles";
 import { AddCardForm } from "./add-card-form";
@@ -40,6 +42,11 @@ export async function DeckContent({ params }: { params: Promise<{ id: string }> 
           Study this deck
         </Link>
       </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-serif text-2xl font-semibold">Boxes</h2>
+        <BoxCounts counts={countByBox(deck.cards)} />
+      </section>
 
       <AddCardForm deckId={deck.id} />
 
